@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Learning notes (personal, not part of the project)
+learning-plan-ru.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
