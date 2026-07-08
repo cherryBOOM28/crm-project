@@ -5,6 +5,7 @@ import {
   contacts as contactList,
   type Status,
 } from './mocks/contacts'
+import { debounce } from './utils/debounce'
 
 type FormValues = Omit<Contact, 'id'> // "как Contact, но без id" (id генерируется при сабмите, вводить его руками не нужно)
 export type StatusFilter = 'all' | Status
@@ -19,6 +20,7 @@ function App() {
   })
   const [searchTerm, setSearchTerm] = useState('') // обновляется мгновенно на каждую букву, управляет value инпута (поле отзывчивое)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
 
   const [isLoading, setIsLoading] = useState(true)
 
@@ -44,14 +46,20 @@ function App() {
       const matchesStatus =
         statusFilter === 'all' || contact.status === statusFilter
       const matchesSearch =
-        contact.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.lastName.toLowerCase().includes(searchTerm.toLowerCase())
+        contact.firstName
+          .toLowerCase()
+          .includes(debouncedSearch.toLowerCase()) ||
+        contact.lastName.toLowerCase().includes(debouncedSearch.toLowerCase())
       // есть ли внутри имени контакта тот текст, что ввёл пользователь?
       return matchesSearch && matchesStatus
     })
-  }, [contacts, searchTerm, statusFilter])
+  }, [contacts, debouncedSearch, statusFilter])
   //  в зависимости идут значения из компонента, от которых зависит вычисление. Не промежуточные результаты внутри, а входные данные. Задай себе вопрос: «что должно поменяться снаружи, чтобы список надо было пересчитать?»
 
+  const debouncedSetSearch = useMemo(
+    () => debounce((value: string) => setDebouncedSearch(value), 300),
+    [],
+  )
   return (
     <div>
       <div>
@@ -59,7 +67,10 @@ function App() {
         <input
           placeholder="Search here..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value) // мгновенно — для value инпута
+            debouncedSetSearch(e.target.value) // с задержкой — для фильтра
+          }}
         />
       </div>
       <div>

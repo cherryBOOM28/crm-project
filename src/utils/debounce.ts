@@ -1,10 +1,10 @@
-export function debounce(fn: () => void, delay: number) {
+export function debounce(fn: (value: string) => void, delay: number) {
   let timerId: number
 
-  return function () {
+  return function (value: string) {
     clearTimeout(timerId)
     timerId = setTimeout(() => {
-      fn()
+      fn(value)
     }, delay)
   }
 }
