@@ -20,7 +20,10 @@ function App() {
   })
   const [searchTerm, setSearchTerm] = useState('') // обновляется мгновенно на каждую букву, управляет value инпута (поле отзывчивое)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('') // отложенное
+
+  //searchTerm — то, что видно в инпуте прямо сейчас. Меняется на каждую букву.
+  // debouncedSearch — «догоняет» с задержкой. Именно его читает фильтр.
 
   const [isLoading, setIsLoading] = useState(true)
 
@@ -48,12 +51,12 @@ function App() {
       const matchesSearch =
         contact.firstName
           .toLowerCase()
-          .includes(debouncedSearch.toLowerCase()) ||
+          .includes(debouncedSearch.toLowerCase()) ||  // читаем ОТЛОЖЕННОЕ
         contact.lastName.toLowerCase().includes(debouncedSearch.toLowerCase())
       // есть ли внутри имени контакта тот текст, что ввёл пользователь?
       return matchesSearch && matchesStatus
     })
-  }, [contacts, debouncedSearch, statusFilter])
+  }, [contacts, debouncedSearch, statusFilter])   // пересчёт при его смене
   //  в зависимости идут значения из компонента, от которых зависит вычисление. Не промежуточные результаты внутри, а входные данные. Задай себе вопрос: «что должно поменяться снаружи, чтобы список надо было пересчитать?»
 
   const debouncedSetSearch = useMemo(
@@ -66,7 +69,7 @@ function App() {
         <label>Search</label>
         <input
           placeholder="Search here..."
-          value={searchTerm}
+          value={searchTerm}  // показываем мгновенное
           onChange={(e) => {
             setSearchTerm(e.target.value) // мгновенно — для value инпута
             debouncedSetSearch(e.target.value) // с задержкой — для фильтра
